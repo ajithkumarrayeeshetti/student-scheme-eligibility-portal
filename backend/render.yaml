@@ -1,0 +1,62 @@
+# Render Blueprint — deploys the FastAPI backend as a Docker web service.
+# Push this repo to Render (New > Blueprint) and it reads this file
+# automatically. MongoDB Atlas is external (not managed by Render) — see
+# docs/DEPLOYMENT.md for Atlas setup steps.
+services:
+  - type: web
+    name: ai-scheme-portal-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: "AI Student Scheme Portal"
+      - key: ENVIRONMENT
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: FRONTEND_URL
+        sync: false # set to your deployed Vercel URL
+      - key: MONGO_URI
+        sync: false # set to your MongoDB Atlas connection string (see docs/DEPLOYMENT.md)
+      - key: MONGO_DB_NAME
+        value: student_scheme_portal
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: JWT_REFRESH_SECRET_KEY
+        generateValue: true
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "15"
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: "7"
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL_NAME
+        value: gemini-1.5-flash
+      - key: EMBEDDING_MODEL_NAME
+        value: all-MiniLM-L6-v2
+      - key: FAISS_INDEX_DIR
+        value: /app/faiss_data
+      - key: ALLOWED_ORIGINS
+        sync: false # comma-separated, set to your Vercel frontend URL(s)
+    disk:
+      name: faiss-index-storage
+      mountPath: /app/faiss_data
+      sizeGB: 1
